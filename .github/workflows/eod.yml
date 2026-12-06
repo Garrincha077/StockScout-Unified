@@ -6,7 +6,9 @@ on:
     paths:
       - ".github/rollout-trigger"
   schedule:
-    - cron: "30 21 * * 1-5"
+    # Next requires 16:30 ET for same-day publication. Leave a small buffer.
+    - cron: "43 16 * * 1-5"
+      timezone: "America/New_York"
   workflow_dispatch:
     inputs:
       scan_date:
