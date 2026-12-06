@@ -22,6 +22,28 @@ def test_guard_waits_for_close_then_allows_completed_session() -> None:
     assert after == after.__class__(True, "2026-08-21", "completed_session_ready")
 
 
+def test_guard_matches_next_same_day_publish_window_in_winter_and_summer() -> None:
+    for year, month, day, utc_hour in ((2026, 12, 3, 21), (2026, 8, 21, 20)):
+        before = decide_session(now_utc=datetime(year, month, day, utc_hour, 29, tzinfo=UTC))
+        after = decide_session(now_utc=datetime(year, month, day, utc_hour, 30, tzinfo=UTC))
+        assert not before.should_run
+        assert before.reason == "publish_window_not_open"
+        assert after.should_run
+
+
+def test_guard_respects_early_close_and_prior_session_replay() -> None:
+    early_close_day = date(2026, 11, 27)
+    before_window = decide_session(now_utc=datetime(2026, 11, 27, 18, 30, tzinfo=UTC))
+    assert before_window.reason == "publish_window_not_open"
+    after_window = decide_session(now_utc=datetime(2026, 11, 27, 21, 30, tzinfo=UTC))
+    assert after_window.should_run
+    next_morning = decide_session(
+        now_utc=datetime(2026, 11, 28, 14, tzinfo=UTC),
+        requested_date=early_close_day,
+    )
+    assert next_morning.should_run
+
+
 def test_guard_uses_latest_session_for_weekend_safe_rollout() -> None:
     decision = decide_session(now_utc=datetime(2026, 8, 29, 20, 47, tzinfo=UTC))
     assert decision == decision.__class__(True, "2026-08-28", "completed_session_ready")

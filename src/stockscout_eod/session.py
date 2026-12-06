@@ -12,13 +12,16 @@ from zoneinfo import ZoneInfo
 import pandas_market_calendars as mcal
 
 NYSE = mcal.get_calendar("NYSE")
+NEW_YORK = ZoneInfo("America/New_York")
+# Match the pinned Next engine same-day publication gate.
+EARLIEST_PUBLISH_MINUTES_ET = 16 * 60 + 30
 
 
 def latest_completed_session(now_utc: datetime | None = None) -> str:
     """Return the last actual NYSE close, including holidays and early closes."""
     now = now_utc or datetime.now(tz=UTC)
     now = now.replace(tzinfo=UTC) if now.tzinfo is None else now.astimezone(UTC)
-    today = now.astimezone(ZoneInfo("America/New_York")).date()
+    today = now.astimezone(NEW_YORK).date()
     schedule = NYSE.schedule(start_date=today - timedelta(days=14), end_date=today)
     completed = schedule.loc[schedule["market_close"] <= now]
     if completed.empty:
@@ -58,7 +61,8 @@ def decide_session(
     now = now_utc or datetime.now(tz=UTC)
     now = now.replace(tzinfo=UTC) if now.tzinfo is None else now.astimezone(UTC)
 
-    target = requested_date or now.astimezone(ZoneInfo("America/New_York")).date()
+    now_et = now.astimezone(NEW_YORK)
+    target = requested_date or now_et.date()
     # The exchange calendar is authoritative; a weekday is not necessarily a session.
     schedule = NYSE.schedule(start_date=target, end_date=target)
     if schedule.empty:
@@ -77,6 +81,11 @@ def decide_session(
     close = schedule.iloc[0]["market_close"].to_pydatetime().astimezone(UTC)
     if now < close:
         return GuardDecision(False, target.isoformat(), "market_not_closed")
+
+    # Next cannot publish today's data before 16:30 ET, even on an early-close
+    # day. An explicitly completed prior session follows the existing backfill rules.
+    if target == now_et.date() and now_et.hour * 60 + now_et.minute < EARLIEST_PUBLISH_MINUTES_ET:
+        return GuardDecision(False, target.isoformat(), "publish_window_not_open")
 
     current = _load_active_manifest(active_manifest)
     if (
