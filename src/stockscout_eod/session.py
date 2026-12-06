@@ -11,6 +11,8 @@ from zoneinfo import ZoneInfo
 
 import pandas_market_calendars as mcal
 
+from stockscout_unified.contracts import UnifiedManifestV1
+
 NYSE = mcal.get_calendar("NYSE")
 NEW_YORK = ZoneInfo("America/New_York")
 # Match the pinned Next engine same-day publication gate.
@@ -41,14 +43,14 @@ def _load_active_manifest(location: str | None) -> dict[str, Any] | None:
         return None
     try:
         if location.startswith(("https://", "http://")):
-            request = Request(location, headers={"User-Agent": "StockScout-EOD/0.1"})
+            request = Request(location, headers={"Cache-Control": "no-cache", "User-Agent": "StockScout-EOD/0.1"})
             with urlopen(request, timeout=15) as response:
-                return json.loads(response.read().decode("utf-8"))
-        path = Path(location)
-        return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
-    except (OSError, ValueError, TimeoutError):
-        # An unavailable current pointer must not suppress a valid recovery run.
+                payload = json.loads(response.read().decode("utf-8"))
+        else:
+            payload = json.loads(Path(location).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
         return None
+    return payload if isinstance(payload, dict) else None
 
 
 def decide_session(
@@ -57,12 +59,18 @@ def decide_session(
     requested_date: date | None = None,
     active_manifest: str | None = None,
     force: bool = False,
+    scheduled_latest: bool = False,
 ) -> GuardDecision:
     now = now_utc or datetime.now(tz=UTC)
     now = now.replace(tzinfo=UTC) if now.tzinfo is None else now.astimezone(UTC)
 
     now_et = now.astimezone(NEW_YORK)
-    target = requested_date or now_et.date()
+    if scheduled_latest and (requested_date is not None or force):
+        raise ValueError("Scheduled session selection cannot be combined with a date override or force")
+    if scheduled_latest:
+        target = date.fromisoformat(latest_completed_session(now))
+    else:
+        target = requested_date or now_et.date()
     # The exchange calendar is authoritative; a weekday is not necessarily a session.
     schedule = NYSE.schedule(start_date=target, end_date=target)
     if schedule.empty:
@@ -88,7 +96,16 @@ def decide_session(
         return GuardDecision(False, target.isoformat(), "publish_window_not_open")
 
     current = _load_active_manifest(active_manifest)
-    if (
+    if scheduled_latest:
+        try:
+            active_day = date.fromisoformat(UnifiedManifestV1.model_validate(current).session_date)
+        except ValueError:
+            return GuardDecision(False, target.isoformat(), "active_manifest_unverifiable")
+        if active_day > target:
+            return GuardDecision(False, target.isoformat(), "newer_session_already_active")
+        if active_day == target:
+            return GuardDecision(False, target.isoformat(), "session_already_active")
+    elif (
         not force
         and current
         and current.get("sessionDate") == target.isoformat()
