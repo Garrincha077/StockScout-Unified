@@ -66,6 +66,7 @@ def _parser() -> argparse.ArgumentParser:
     guard.add_argument("--requested-date", type=_date)
     guard.add_argument("--active-manifest")
     guard.add_argument("--force", action="store_true")
+    guard.add_argument("--scheduled-latest", action="store_true", help="select the latest completed session and require a verified active pointer")
     guard.add_argument("--now", type=_datetime, help=argparse.SUPPRESS)
     guard.add_argument("--github-output", default=os.environ.get("GITHUB_OUTPUT"))
 
@@ -237,11 +238,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             requested_date=args.requested_date,
             active_manifest=args.active_manifest,
             force=args.force,
+            scheduled_latest=args.scheduled_latest,
         )
         if args.github_output:
             write_github_outputs(decision, args.github_output)
         print(json.dumps(decision.__dict__, sort_keys=True))
-        return 0
+        return 1 if decision.reason == "active_manifest_unverifiable" else 0
 
     if args.command == "scan":
         tickers = args.tickers.split(",") if args.tickers else None

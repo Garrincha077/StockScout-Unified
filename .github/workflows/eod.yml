@@ -9,6 +9,9 @@ on:
     # Next requires 16:30 ET for same-day publication. Leave a small buffer.
     - cron: "43 16 * * 1-5"
       timezone: "America/New_York"
+    # Check the completed session again the next morning if Pages is still stale.
+    - cron: "17 3 * * 2-6"
+      timezone: "America/New_York"
   workflow_dispatch:
     inputs:
       scan_date:
@@ -94,7 +97,9 @@ jobs:
         env:
           REQUESTED_DATE: ${{ inputs.scan_date }}
         run: |
-          args=(guard --active-manifest https://garrincha077.github.io/StockScout-Unified/data/manifest.json --github-output "$GITHUB_OUTPUT")
+          active="https://garrincha077.github.io/StockScout-Unified/data/manifest.json?guard=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          args=(guard --active-manifest "$active" --github-output "$GITHUB_OUTPUT")
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then args+=(--scheduled-latest); fi
           if [ -n "$REQUESTED_DATE" ]; then args+=(--requested-date "$REQUESTED_DATE"); fi
           python -m stockscout_eod.cli "${args[@]}"
 
