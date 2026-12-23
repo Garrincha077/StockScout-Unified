@@ -470,12 +470,13 @@
       "messageId": 2221
     },
     "2026-12-22": {
-      "status": "reserved",
+      "status": "sent",
       "reservationId": "51394445328-1",
       "snapshotId": "2026-12-22-eod-51221351050-1--4ed69e0518616993d868e0d1c7bd84d594821083870e209c5a279c8a3cf17943",
       "runId": "2026-12-22-eod-51221351050-1",
       "gridUrl": "https://stockscout-trend-birth-review-lab.vercel.app/?snapshot=2026-12-22-eod-51221351050-1--4ed69e0518616993d868e0d1c7bd84d594821083870e209c5a279c8a3cf17943",
-      "message": "📊 *Trend Birth GridView*  `2026\\-12\\-22`\nKandidati: *77*\nKell 3x RVOL: *0* \\| Gap Up: *4* \\| Multi hit: *2*\n[Open GridView](https://stockscout\\-trend\\-birth\\-review\\-lab\\.vercel\\.app/?snapshot\\=2026\\-12\\-22\\-eod\\-51221351050\\-1\\-\\-4ed69e0518616993d868e0d1c7bd84d594821083870e209c5a279c8a3cf17943)"
+      "message": "📊 *Trend Birth GridView*  `2026\\-12\\-22`\nKandidati: *77*\nKell 3x RVOL: *0* \\| Gap Up: *4* \\| Multi hit: *2*\n[Open GridView](https://stockscout\\-trend\\-birth\\-review\\-lab\\.vercel\\.app/?snapshot\\=2026\\-12\\-22\\-eod\\-51221351050\\-1\\-\\-4ed69e0518616993d868e0d1c7bd84d594821083870e209c5a279c8a3cf17943)",
+      "messageId": 2237
     }
   }
 }
