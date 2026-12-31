@@ -513,6 +513,14 @@
       "gridUrl": "https://stockscout-trend-birth-review-lab.vercel.app/?snapshot=2026-12-29-eod-52661102072-1--fbaff1e17fba7f684509c36d56e60ef3502481f58128f3fc4f67ed97cf3a5a3e",
       "message": "📊 *Trend Birth GridView*  `2026\\-12\\-29`\nKandidati: *75*\nKell 3x RVOL: *0* \\| Gap Up: *3* \\| Multi hit: *3*\n[Open GridView](https://stockscout\\-trend\\-birth\\-review\\-lab\\.vercel\\.app/?snapshot\\=2026\\-12\\-29\\-eod\\-52661102072\\-1\\-\\-fbaff1e17fba7f684509c36d56e60ef3502481f58128f3fc4f67ed97cf3a5a3e)",
       "messageId": 2291
+    },
+    "2026-12-30": {
+      "status": "reserved",
+      "reservationId": "53012772199-1",
+      "snapshotId": "2026-12-30-eod-52882438917-1--dec725d459fb63027bd4ae967fb74f512103a904b6b38d1e482ca1fddaa98985",
+      "runId": "2026-12-30-eod-52882438917-1",
+      "gridUrl": "https://stockscout-trend-birth-review-lab.vercel.app/?snapshot=2026-12-30-eod-52882438917-1--dec725d459fb63027bd4ae967fb74f512103a904b6b38d1e482ca1fddaa98985",
+      "message": "📊 *Trend Birth GridView*  `2026\\-12\\-30`\nKandidati: *78*\nKell 3x RVOL: *0* \\| Gap Up: *5* \\| Multi hit: *2*\n[Open GridView](https://stockscout\\-trend\\-birth\\-review\\-lab\\.vercel\\.app/?snapshot\\=2026\\-12\\-30\\-eod\\-52882438917\\-1\\-\\-dec725d459fb63027bd4ae967fb74f512103a904b6b38d1e482ca1fddaa98985)"
     }
   }
 }
